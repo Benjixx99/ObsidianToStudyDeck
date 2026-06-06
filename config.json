@@ -1,0 +1,20 @@
+{
+  "directory_path": "/home/benjixx/Documents/Obsidian Vault/IU/",
+  "output_path": "/home/benjixx/Documents/ObsidianToStudyDeck/",
+  "tag": "[added_to_study_deck]",
+  "question_regex": "^[\\wÄÜÖäüöß<>=!_.,:;*+(){}%/\\\\\\[\\]\\-\\\"' ]+\\?",
+  "answers_regex": "^-[\\wÄÜÖäüöß<>=!_.,:;*+(){}%/\\\\\\[\\]\\-\\\"' ]+",
+  "module_code_regex": "\\(\\w+\\)",
+  "excluded_file_paths": [
+    "/home/benjixx/Documents/Obsidian Vault/IU/Example File.md"
+  ],
+  "excluded_directory_paths": [
+    "/home/benjixx/Documents/Obsidian Vault/IU/Example Directory"
+  ],
+  "tag_questions": true,
+  "ignore_tagged_questions": true,
+  "dry_run_mode": false,
+  "hash_files": true,
+  "logging_enabled": true,
+  "logging_level": "INFO"
+}
