@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from datetime import datetime
 from typing import Iterator, Tuple
-from helper import LoggingHelper, MarkDownHelper, HashHelper
+from src.helper import LoggingHelper, MarkDownHelper, HashHelper
 
 class ObsidianToStudyDeck:
     """
@@ -17,7 +17,7 @@ class ObsidianToStudyDeck:
     def __init__(self) -> None:
         config = dict()
         try:
-            with open("../config.json", "r", encoding="utf-8") as file_read:
+            with open("config.json", "r", encoding="utf-8") as file_read:
                 config = json.load(file_read)
             self.__path = config["directory_path"]
             self.__output_path = config["output_path"]
@@ -57,7 +57,7 @@ class ObsidianToStudyDeck:
         hash_list = dict()
         hash_file = HashHelper.file_hash(file)
         try:
-            with open("../run/hash_of_files.json", "r", encoding="utf-8") as file_read:
+            with open("run/hash_of_files.json", "r", encoding="utf-8") as file_read:
                 hash_list = json.load(file_read)
             if hash_file in hash_list["hash_list"]:
                 return True
@@ -207,7 +207,7 @@ class ObsidianToStudyDeck:
             return
         hash_list = [HashHelper.file_hash(str(file)) for _, file in self.__iterate_valid_files()]
         output = {"hash_list": hash_list}
-        with open("../run/hash_of_files.json", "w", encoding="utf-8") as file_write:
+        with open("run/hash_of_files.json", "w", encoding="utf-8") as file_write:
             json.dump(output, file_write, indent=2)
 
     def __create_json_file(self, structured_data: dict, module_code: str):

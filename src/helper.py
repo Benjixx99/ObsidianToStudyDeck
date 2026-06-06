@@ -45,6 +45,6 @@ class LoggingHelper:
 
         logging.basicConfig(
             level=logging_level_converter(),
-            filename="../run/logs.log",
+            filename="run/logs.log",
             filemode="a",
             format="%(asctime)s [%(levelname)s]: %(message)s")
