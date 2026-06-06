@@ -47,19 +47,20 @@ The tool uses a JSON config file (e.g., `config.json`) to define all settings.
 
 ### Key Config Options:
 
-| Option                     | Description                                          |
-| -------------------------- | ---------------------------------------------------- |
-| `directory_path`           | Path to your Obsidian vault                          |
-| `output_path`              | Path where the JSON output will be saved             |
-| `tag`                      | Tag to add to processed notes                        |
-| `question_regex`           | Regex pattern to match questions (ends with `?`)     |
-| `answers_regex`            | Regex pattern to match answers (starts with `-`)     |
-| `module_code_regex`        | Regex to extract module codes (e.g., `(MP123)`)      |
-| `excluded_file_paths`      | Files to skip during conversion                      |
-| `excluded_directory_paths` | Directories to skip during conversion                |
-| `dry_run_mode`             | Enable for testing without writing output            |
-| `logging_enabled`          | Enable logging to console                            |
-| `logging_level`            | Logging verbosity (`INFO`, `DEBUG`, `WARNING`, etc.) |
+| Option                     | Description                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `directory_path`           | Path to your Obsidian vault                                                                     |
+| `output_path`              | Path where the JSON output will be saved                                                        |
+| `tag`                      | Tag to add to processed notes                                                                   |
+| `question_regex`           | Regex pattern to match questions (ends with `?`)                                                |
+| `answers_regex`            | Regex pattern to match answers (starts with `-`)                                                |
+| `module_code_regex`        | Regex to extract module codes (e.g., `(MP123)`)                                                 |
+| `excluded_file_paths`      | Files to skip during conversion                                                                 |
+| `excluded_directory_paths` | Directories to skip during conversion                                                           |
+| `dry_run_mode`             | Enable for testing without writing output                                                       |
+| `hash_files`               | When true, save file hashes to `hash_of_files.json` and skip unchanged files on subsequent runs |
+| `logging_enabled`          | Enable logging to console                                                                       |
+| `logging_level`            | Logging verbosity (`INFO`, `DEBUG`, `WARNING`, etc.)                                            |
 
 ## Usage
 
