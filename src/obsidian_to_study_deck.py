@@ -38,7 +38,7 @@ class ObsidianToStudyDeck:
         except KeyError as error:
             raise KeyError(f"Missing config key: {error.args[0]}")
 
-    def __get_module_code(self, line: str):
+    def __get_module_code(self, line: str) -> str:
         match = re.search(self.__module_code_regex, line)
         return match.group().strip("()") if match else ""
 
@@ -90,6 +90,46 @@ class ObsidianToStudyDeck:
                         logging.info("%s is excluded", file)
                     continue
                 yield sub, file
+
+    def __tagging_questions(self):
+        """
+        Add a tag to each question that has been added to study deck
+        """
+
+        def create_output(lines) -> str:
+            result = ""
+            previous_line = ""
+            for line in lines:
+                if line.rstrip().endswith("?") and not self.__tag in previous_line:
+                    result += f"{self.__tag}\n"
+                result += line
+                previous_line = line
+            return result
+
+        if not self.__tag_questions:
+            return
+        for _sub, file in self.__iterate_valid_files():
+            try:
+                with open(file, "r", encoding="utf-8") as file_read:
+                    output = create_output(file_read)
+                if self.__dry_run_mode:
+                    print(output)
+                else:
+                    with open(file, "w", encoding="utf-8") as file_write:
+                        file_write.write(output)
+            except (FileNotFoundError, PermissionError, UnicodeDecodeError) as error:
+                logging.warning("Skipping %s: %s", file, error)
+
+    def __hashing_files(self):
+        """
+        Create a hash list of all read files
+        """
+        if not self.__hash_files:
+            return
+        hash_list = [HashHelper.file_hash(str(file)) for _, file in self.__iterate_valid_files()]
+        output = {"hash_list": hash_list}
+        with open("run/hash_of_files.json", "w", encoding="utf-8") as file_write:
+            json.dump(output, file_write, indent=2)
 
     def __map_module_to_file_content(self) -> dict[str, list[str]]:
         result: dict[str, list[str]] = {}
@@ -169,46 +209,6 @@ class ObsidianToStudyDeck:
             id_counter += 1
             card_id_counter += 1
         return structured_data
-
-    def __tagging_questions(self):
-        """
-        Add a tag to each question that has been added to study deck
-        """
-
-        def create_output(lines) -> str:
-            result = ""
-            previous_line = ""
-            for line in lines:
-                if line.rstrip().endswith("?") and not self.__tag in previous_line:
-                    result += f"{self.__tag}\n"
-                result += line
-                previous_line = line
-            return result
-
-        if not self.__tag_questions:
-            return
-        for _sub, file in self.__iterate_valid_files():
-            try:
-                with open(file, "r", encoding="utf-8") as file_read:
-                    output = create_output(file_read)
-                if self.__dry_run_mode:
-                    print(output)
-                else:
-                    with open(file, "w", encoding="utf-8") as file_write:
-                        file_write.write(output)
-            except (FileNotFoundError, PermissionError, UnicodeDecodeError) as error:
-                logging.warning("Skipping %s: %s", file, error)
-
-    def __hashing_files(self):
-        """
-        Create a hash list of all read files
-        """
-        if not self.__hash_files:
-            return
-        hash_list = [HashHelper.file_hash(str(file)) for _, file in self.__iterate_valid_files()]
-        output = {"hash_list": hash_list}
-        with open("run/hash_of_files.json", "w", encoding="utf-8") as file_write:
-            json.dump(output, file_write, indent=2)
 
     def __create_json_file(self, structured_data: dict, module_code: str):
         """
