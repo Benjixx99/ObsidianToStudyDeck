@@ -35,9 +35,12 @@ class ObsidianToStudyDeck:
             if config["logging_enabled"]:
                 LoggingHelper.init_logger(config["logging_level"])
         except FileNotFoundError:
-            raise FileNotFoundError("File not found: config.json")
+            logging.critical(CONFIG_FILE_NOT_FOUND)
+            raise FileNotFoundError(CONFIG_FILE_NOT_FOUND)
         except KeyError as error:
-            raise KeyError(f"Missing config key: {error.args[0]}")
+            message = f"Missing config key: {error.args[0]}"
+            logging.critical(message)
+            raise KeyError(message)
 
     def __get_module_code(self, line: str) -> str:
         match = re.search(self.__module_code_regex, line)
@@ -89,7 +92,7 @@ class ObsidianToStudyDeck:
                 continue
             if self.__get_module_code(sub.name) == "":
                 if logging_active:
-                    logging.info("%s has no src code", sub.name)
+                    logging.info("%s has no module code", sub.name)
                 continue
             for file in sub.iterdir():
                 if not file.is_file():
@@ -168,7 +171,7 @@ class ObsidianToStudyDeck:
 
             if self.__ignore_tagged_questions and self.__tag in line:
                 question: str = next(content_iterator)
-                logging.info("Question %s is ignored", question.strip("\n"))
+                logging.info("Question '%s' is ignored", question.strip("\n"))
                 ignore = True
                 continue
 
@@ -195,7 +198,7 @@ class ObsidianToStudyDeck:
 
         def get_side(side_id: int, text: str, side: str, card_id: int) -> dict:
             if len(text) > 500:
-                logging.warning("%s... has more than 500 characters", text[:40])
+                logging.warning("'%s...' has more than 500 characters", text[:40])
             result = dict()
             result["id"] = side_id
             result["text"] = MarkDownHelper.remove_escape_characters(text)
@@ -219,6 +222,9 @@ class ObsidianToStudyDeck:
             text_sides.append(get_side(id_counter, value, "BACK", card_id_counter))
             id_counter += 1
             card_id_counter += 1
+
+            if value == "":
+                logging.warning("Back side of '%s' is empty!", key[:40])
         return structured_data
 
     def __create_json_file(self, structured_data: dict, module_code: str):
@@ -226,7 +232,7 @@ class ObsidianToStudyDeck:
         :param structured_data: data that can be converted to JSON
         """
         if not structured_data["textSides"]:
-            logging.info("No data has been added to the structure with module code %s", module_code)
+            logging.info("No data has been added to the structure with module code '%s'", module_code)
             return
         if self.__dry_run_mode:
             print(json.dumps(structured_data, indent=2))
