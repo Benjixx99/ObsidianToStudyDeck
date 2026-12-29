@@ -5,6 +5,8 @@ import logging
 from pathlib import Path
 from datetime import datetime
 from typing import Iterator, Tuple
+from src.const.config_ids import *
+from src.const.messages import *
 from src.helper import LoggingHelper, MarkDownHelper, HashHelper
 
 
@@ -20,20 +22,22 @@ class ObsidianToStudyDeck:
         try:
             with open("config.json", "r", encoding="utf-8") as file_read:
                 config = json.load(file_read)
-            self.__path = config["directory_path"]
-            self.__output_path = config["output_path"]
-            self.__tag = config["tag"]
-            self.__question_regex = config["question_regex"]
-            self.__answers_regex = config["answers_regex"]
-            self.__module_code_regex = config["module_code_regex"]
-            self.__excluded_file_paths = config["excluded_file_paths"]
-            self.__excluded_directory_paths = config["excluded_directory_paths"]
-            self.__dry_run_mode = config["dry_run_mode"]
-            self.__tag_questions = config["tag_questions"]
-            self.__ignore_tagged_questions = config["ignore_tagged_questions"]
-            self.__hash_files = config["hash_files"]
-            if config["logging_enabled"]:
-                LoggingHelper.init_logger(config["logging_level"])
+            self.__path = config[DIRECTORY_PATH]
+            self.__output_path = config[OUTPUT_PATH]
+            self.__tag = config[TAG]
+            self.__question_regex = config[QUESTION_REGEX]
+            self.__answers_regex = config[ANSWERS_REGEX]
+            self.__module_code_regex = config[MODULE_CODE_REGEX]
+            self.__excluded_file_paths = config[EXCLUDED_FILE_PATHS]
+            self.__excluded_directory_paths = config[EXCLUDED_DIRECTORY_PATHS]
+            self.__invalid_character_replacements = config[INVALID_CHARACTER_REPLACEMENTS]
+            self.__dry_run_mode = config[DRY_RUN_MODE]
+            self.__tag_questions = config[TAG_QUESTIONS]
+            self.__ignore_tagged_questions = config[IGNORE_TAGGED_QUESTIONS]
+            self.__hash_files = config[HASH_FILES]
+            self.output = ""
+            if config[LOGGING_ENABLED]:
+                LoggingHelper.init_logger(config[LOGGING_LEVEL])
         except FileNotFoundError:
             logging.critical(CONFIG_FILE_NOT_FOUND)
             raise FileNotFoundError(CONFIG_FILE_NOT_FOUND)
