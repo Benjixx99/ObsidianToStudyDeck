@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Iterator, Tuple
 from src.helper import LoggingHelper, MarkDownHelper, HashHelper
 
+
 class ObsidianToStudyDeck:
     """
     ObsidianToStudyDeck
@@ -48,7 +49,7 @@ class ObsidianToStudyDeck:
         return False
 
     def __is_excluded_directory_path(self, directory_path: str) -> bool:
-        if directory_path in self.__excluded_file_paths:
+        if directory_path in self.__excluded_directory_paths:
             return True
         return False
 
