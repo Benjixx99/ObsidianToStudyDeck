@@ -129,7 +129,7 @@ class ObsidianToStudyDeck:
                 with open(file, "r", encoding="utf-8") as file_read:
                     output = create_output(file_read)
                 if self.__dry_run_mode:
-                    print(output)
+                    self.output += output
                 else:
                     with open(file, "w", encoding="utf-8") as file_write:
                         file_write.write(output)
@@ -239,13 +239,14 @@ class ObsidianToStudyDeck:
             logging.info("No data has been added to the structure with module code '%s'", module_code)
             return
         if self.__dry_run_mode:
-            print(json.dumps(structured_data, indent=2))
+            self.output += f"Module code: {module_code}"
+            self.output += json.dumps(structured_data, indent=2)
         else:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M")
             filename = os.path.join(f"{self.__output_path}", f"{timestamp}_{module_code}.json")
             with open(filename, "w", encoding="utf-8") as file_write:
                 json.dump(structured_data, file_write, indent=2)
-                logging.info("Saved structured data to %s", filename)
+                self.output += f"Saved output file to {filename}"
 
     def execute(self):
         for module_code, content in self.__map_module_to_file_content().items():
@@ -257,3 +258,4 @@ class ObsidianToStudyDeck:
             )
         self.__tagging_questions()
         self.__hashing_files()
+        return self.output
