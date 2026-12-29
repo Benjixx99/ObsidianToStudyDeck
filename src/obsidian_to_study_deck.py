@@ -53,6 +53,14 @@ class ObsidianToStudyDeck:
             return True
         return False
 
+    def __replace_invalid_characters(self, line: str) -> str:
+        for character, replacement in dict(self.__invalid_character_replacements).items():
+            if character not in line:
+                continue
+            logging.info("Line '%s' contains the character '%s'!", line.rstrip("\n")[:40], character)
+            line = line.replace(character, replacement)
+        return line
+
     @staticmethod
     def __hash_list_contains(file: str) -> bool:
         hash_list = dict()
@@ -156,6 +164,8 @@ class ObsidianToStudyDeck:
         current_question = ""
         content_iterator = iter(content)
         for line in content_iterator:  # type: str
+            line = self.__replace_invalid_characters(line)
+
             if self.__ignore_tagged_questions and self.__tag in line:
                 question: str = next(content_iterator)
                 logging.info("Question %s is ignored", question.strip("\n"))

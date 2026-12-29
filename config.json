@@ -11,6 +11,11 @@
   "excluded_directory_paths": [
     "/path/to/your/Obsidian Vault/Example Directory"
   ],
+  "invalid_character_replacements": {
+    " ": " ",
+    "–": "-",
+    "`": ""
+  },
   "tag_questions": false,
   "ignore_tagged_questions": false,
   "dry_run_mode": true,
