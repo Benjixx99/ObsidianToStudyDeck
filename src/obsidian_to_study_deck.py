@@ -129,7 +129,11 @@ class ObsidianToStudyDeck:
             result = ""
             previous_line = ""
             for line in lines:
-                if line.rstrip().endswith("?") and not self.__tag in previous_line:
+                if (self.__detection_mode == PATTERN and line.rstrip().endswith("?")
+                    and not self.__tag in previous_line):
+                    result += f"{self.__tag}\n"
+                elif (self.__detection_mode == SIMPLE and not line.isspace() and previous_line.isspace()
+                      and not self.__tag in line):
                     result += f"{self.__tag}\n"
                 result += line
                 previous_line = line
