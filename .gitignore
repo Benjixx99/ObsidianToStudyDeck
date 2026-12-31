@@ -1,3 +1,6 @@
-/run/logs.log
-/run/hash_of_files.json
+/data/logs.log
+/data/hash_of_files.json
 /TODOS.txt
+/ObsidianToStudyDeck.spec
+/dist/
+/data/config_org.json
