@@ -17,12 +17,11 @@
     "–": "-",
     "`": ""
   },
-  "tag_questions": false,
-  "ignore_tagged_questions": false,
-  "dry_run_mode": true,
   "tag_cards": false,
   "ignore_tagged_cards": false,
   "hash_files": false,
   "logging_enabled": true,
   "logging_level": "INFO"
+  "dry_run_mode": true,
+  "_logging_level_comment": "Valid levels: DEBUG, INFO, WARNING, ERROR, CRITICAL"
 }

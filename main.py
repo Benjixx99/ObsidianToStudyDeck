@@ -1,7 +1,6 @@
 import argparse
-import sys
+from src.const.paths import *
 from src.obsidian_to_study_deck import ObsidianToStudyDeck
-
 
 def run_script():
     obsidian_to_study_deck = ObsidianToStudyDeck()
@@ -41,4 +40,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    LOGS_FILE.touch(exist_ok=True)
+    HASH_OF_FILES_FILE.touch(exist_ok=True)
+
+    if not CONFIG_FILE.exists():
+        CONFIG_FILE.write_text("{}", encoding="utf-8")
+
+sys.exit(main())
