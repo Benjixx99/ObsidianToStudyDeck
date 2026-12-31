@@ -3,9 +3,11 @@ import os
 import json
 import logging
 from datetime import datetime
+from pathlib import Path
 from typing import Iterator, Tuple
 from src.const.config_ids import *
 from src.const.messages import *
+from src.const.paths import CONFIG_FILE, HASH_OF_FILES_FILE
 from src.helper import LoggingHelper, MarkDownHelper, HashHelper
 
 
@@ -19,7 +21,7 @@ class ObsidianToStudyDeck:
     def __init__(self) -> None:
         config = dict()
         try:
-            with open("config.json", "r", encoding="utf-8") as file_read:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as file_read:
                 config = json.load(file_read)
             self.__path = config[DIRECTORY_PATH]
             self.__output_path = config[OUTPUT_PATH]
@@ -75,9 +77,10 @@ class ObsidianToStudyDeck:
             with open("run/hash_of_files.json", "r", encoding="utf-8") as file_read:
                 hash_list = json.load(file_read)
             if hash_file in hash_list["hash_list"]:
+            with open(HASH_OF_FILES_FILE, "r", encoding="utf-8") as file_read:
                 return True
         except FileNotFoundError:
-            logging.warning("File not found: hash_of_files.json")
+            logging.warning("File not found: '%s'", HASH_OF_FILES_FILE)
             return False
         return False
 
@@ -148,7 +151,7 @@ class ObsidianToStudyDeck:
             return
         hash_list = [HashHelper.file_hash(str(file)) for _, file in self.__iterate_valid_files()]
         output = {"hash_list": hash_list}
-        with open("run/hash_of_files.json", "w", encoding="utf-8") as file_write:
+        with open(HASH_OF_FILES_FILE, "w", encoding="utf-8") as file_write:
             json.dump(output, file_write, indent=2)
 
     def __map_module_to_file_content(self) -> dict[str, list[str]]:

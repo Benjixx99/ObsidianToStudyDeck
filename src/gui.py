@@ -2,6 +2,7 @@ import json
 import logging
 from src.const.config_ids import *
 from src.const.messages import *
+from src.const.paths import *
 from src.helper import LoggingHelper
 from src.obsidian_to_study_deck import ObsidianToStudyDeck
 from PySide6.QtGui import QColor, QSyntaxHighlighter, QTextCharFormat
@@ -25,9 +26,6 @@ from PySide6.QtWidgets import (
 FORM_HEIGHT = 750
 FORM_WIDTH = 850
 
-# background-color: #4d061c;
-FIELD_STYLE = """
-"""
 
 class LogHighlighter(QSyntaxHighlighter):
     def highlightBlock(self, text):
@@ -53,7 +51,7 @@ class MainWindow(QWidget):
         self.setMinimumSize(FORM_WIDTH, FORM_HEIGHT)
 
         try:
-            with open("config.json", "r", encoding="utf-8") as file_read:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as file_read:
                 self.config = json.load(file_read)
         except FileNotFoundError:
             logging.critical(CONFIG_FILE_NOT_FOUND)
@@ -149,7 +147,6 @@ class MainWindow(QWidget):
 
     def __add_text_field(self, form, key, label, browse=False):
         field = QLineEdit(str(self.config.get(key, "")))
-        field.setStyleSheet(FIELD_STYLE)
         self.config_fields[key] = field
 
         if browse:
@@ -175,7 +172,6 @@ class MainWindow(QWidget):
             value = self.config.get(key, {})
             field.setPlainText(json.dumps(value, ensure_ascii=False, indent=2))
 
-        field.setStyleSheet(FIELD_STYLE)
         self.config_fields[key] = field
         form.addRow(label, field)
 
@@ -212,7 +208,7 @@ class MainWindow(QWidget):
 
     def __load_log(self):
         try:
-            self.log_view.setPlainText(open("run/logs.log", "r", encoding="utf-8").read())
+            self.log_view.setPlainText(open(LOGS_FILE, "r", encoding="utf-8").read())
         except FileNotFoundError:
             LoggingHelper.init_logger()
 
@@ -245,7 +241,7 @@ class MainWindow(QWidget):
         updated_config["_logging_level_comment"] = "Valid levels: DEBUG, INFO, WARNING, ERROR, CRITICAL"
 
         try:
-            with open("config.json", "w", encoding="utf-8") as file_write:
+            with open(CONFIG_FILE, "w", encoding="utf-8") as file_write:
                 json.dump(updated_config, file_write, ensure_ascii=False, indent=2)
             self.config = updated_config
 

@@ -1,5 +1,6 @@
 import logging
 import hashlib
+from src.const.paths import LOGS_FILE
 
 class MarkDownHelper:
     @staticmethod
@@ -45,6 +46,6 @@ class LoggingHelper:
 
         logging.basicConfig(
             level=logging_level_converter(),
-            filename="run/logs.log",
+            filename=LOGS_FILE,
             filemode="a",
             format="%(asctime)s [%(levelname)s]: %(message)s")
