@@ -163,10 +163,11 @@ class ObsidianToStudyDeck:
     def __map_module_to_file_content(self) -> dict[str, list[str]]:
         result: dict[str, list[str]] = {}
         for sub, file in self.__iterate_valid_files(logging_active=True):
-            if self.__hash_list_contains(str(file)) and self.__hash_files:
+            if self.__hash_list_contains(str(file)):
                 logging.info("List contains hash of file: %s", file)
                 continue
-            key = self.__get_module_code(sub.name)
+            model_code = self.__get_module_code(sub.name)
+            key = model_code if model_code != "" else sub.name
             content = result.setdefault(key, [])
             try:
                 content.extend(file.read_text(encoding="utf-8").splitlines(keepends=True))
