@@ -71,19 +71,23 @@ class ObsidianToStudyDeck:
             line = line.replace(character, replacement)
         return line
 
-    @staticmethod
-    def __hash_list_contains(file: str) -> bool:
+    def __hash_list_contains(self, file: str) -> bool:
+        if not self.__hash_files:
+            return False
+
         hash_list = dict()
         hash_file = HashHelper.file_hash(file)
         try:
-            with open("run/hash_of_files.json", "r", encoding="utf-8") as file_read:
-                hash_list = json.load(file_read)
-            if hash_file in hash_list["hash_list"]:
             with open(HASH_OF_FILES_FILE, "r", encoding="utf-8") as file_read:
+                content = file_read.read()
+                hash_list = json.loads(content) if content.strip() != "" else {}
+            if hash_file in hash_list.get("hash_list", ""):
                 return True
         except FileNotFoundError:
             logging.warning("File not found: '%s'", HASH_OF_FILES_FILE)
             return False
+        except json.JSONDecodeError:
+            logging.warning("Not a valid json file: '%s'", HASH_OF_FILES_FILE)
         return False
 
     def __iterate_valid_files(self, logging_active: bool = False) -> Iterator[Tuple[Path, Path]]:
