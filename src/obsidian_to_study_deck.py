@@ -265,6 +265,8 @@ class ObsidianToStudyDeck:
         def get_side(side_id: int, text: str, side: str, card_id: int) -> dict:
             if len(text) > 500:
                 logging.warning("'%s...' has more than 500 characters", text[:40])
+            elif text == "":
+                logging.warning("'%s' has no text", side)
             result = dict()
             result["id"] = side_id
             result["text"] = MarkDownHelper.remove_escape_characters(text)

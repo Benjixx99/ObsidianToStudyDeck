@@ -31,6 +31,7 @@ FORM_WIDTH = 850
 class LogHighlighter(QSyntaxHighlighter):
     def highlightBlock(self, text):
         rules = {
+            "CRITICAL": "#c000ff",
             "ERROR": "#ff5555",
             "WARNING": "#e0a800",
             "INFO": "#55aa55",
@@ -72,10 +73,10 @@ class MainWindow(QWidget):
         run_layout = QVBoxLayout(run_tab)
         run_layout.addWidget(QLabel("Run mode:"))
 
-        self.mode_dropdown = QComboBox()
-        self.mode_dropdown.addItems(["Dry mode", "Create mode"])
-        self.mode_dropdown.currentIndexChanged.connect(self.__update_dry_run_checkbox)
-        run_layout.addWidget(self.mode_dropdown)
+        self.dry_run_dropdown = QComboBox()
+        self.dry_run_dropdown.addItems(["Dry mode", "Create mode"])
+        self.dry_run_dropdown.currentIndexChanged.connect(self.__update_dry_run_checkbox)
+        run_layout.addWidget(self.dry_run_dropdown)
 
         self.run_output = QPlainTextEdit()
         self.run_output.setPlaceholderText("Run output will appear here…")
@@ -120,7 +121,7 @@ class MainWindow(QWidget):
 
         self.dry_run_checkbox = QCheckBox()
         self.dry_run_checkbox.setChecked(self.config.get(DRY_RUN_MODE, True))
-        self.dry_run_checkbox.stateChanged.connect(self.__update_mode_dropdown)
+        self.dry_run_checkbox.stateChanged.connect(self.__update_dry_run_dropdown)
         form.addRow("Dry run mode", self.dry_run_checkbox)
 
         self.__add_checkbox(form, HASH_FILES, "Hash files")
@@ -198,11 +199,11 @@ class MainWindow(QWidget):
             field.setText(path)
 
     def __set_dry_run(self, enabled):
-        self.mode_dropdown.blockSignals(True)
         self.dry_run_checkbox.blockSignals(True)
-        self.mode_dropdown.setCurrentIndex(0 if enabled else 1)
+        self.dry_run_dropdown.blockSignals(True)
         self.dry_run_checkbox.setChecked(enabled)
-        self.mode_dropdown.blockSignals(False)
+        self.dry_run_dropdown.setCurrentIndex(0 if enabled else 1)
+        self.dry_run_dropdown.blockSignals(False)
         self.dry_run_checkbox.blockSignals(False)
 
     def __update_dry_run_checkbox(self, index):
@@ -211,10 +212,10 @@ class MainWindow(QWidget):
         self.dry_run_checkbox.blockSignals(False)
         self.__save_config(False)
 
-    def __update_mode_dropdown(self, state):
-        self.mode_dropdown.blockSignals(True)
-        self.mode_dropdown.setCurrentIndex(0 if state else 1)
-        self.mode_dropdown.blockSignals(False)
+    def __update_dry_run_dropdown(self, state):
+        self.dry_run_dropdown.blockSignals(True)
+        self.dry_run_dropdown.setCurrentIndex(0 if state else 1)
+        self.dry_run_dropdown.blockSignals(False)
 
     def __update_detection_mode(self, index):
         self.detection_mode.blockSignals(True)
@@ -273,8 +274,14 @@ class MainWindow(QWidget):
             if show_messages:
                 logging.error(f"{SAVING_SETTINGS_FAILED}: {error}")
                 QMessageBox.critical(self, SAVING_SETTINGS_FAILED, str(error))
+        self.__load_log()
 
     def __run_script(self):
-        obsidian_to_study_deck = ObsidianToStudyDeck()
-        self.run_output.setPlainText(obsidian_to_study_deck.execute())
-        self.__load_log()
+        try:
+            self.run_output.setPlainText("")
+            obsidian_to_study_deck = ObsidianToStudyDeck()
+            self.run_output.setPlainText(obsidian_to_study_deck.execute())
+            self.__load_log()
+        except Exception as error:
+            self.__load_log()
+            QMessageBox.critical(self, "Error", str(error))
