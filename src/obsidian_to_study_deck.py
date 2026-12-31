@@ -2,7 +2,6 @@ import re
 import os
 import json
 import logging
-from pathlib import Path
 from datetime import datetime
 from typing import Iterator, Tuple
 from src.const.config_ids import *
@@ -84,7 +83,12 @@ class ObsidianToStudyDeck:
 
     def __iterate_valid_files(self, logging_active: bool = False) -> Iterator[Tuple[Path, Path]]:
         root_path = Path(self.__path)
+        if self.__path == "":
+            logging.critical("Path is empty")
+            raise FileNotFoundError("Path is empty")
+
         if not root_path.is_dir():
+            logging.critical("%s is not a directory", self.__path)
             raise NotADirectoryError(f"{self.__path} is not a directory")
 
         for sub in root_path.iterdir():
@@ -94,7 +98,7 @@ class ObsidianToStudyDeck:
                 if logging_active:
                     logging.info("%s is excluded", sub)
                 continue
-            if self.__get_module_code(sub.name) == "":
+            if self.__get_module_code(sub.name) == "" and self.__module_code_regex != "":
                 if logging_active:
                     logging.info("%s has no module code", sub.name)
                 continue
