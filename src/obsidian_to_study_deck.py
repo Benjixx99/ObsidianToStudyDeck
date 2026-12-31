@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Iterator, Tuple
 from src.const.config_ids import *
 from src.const.messages import *
+from src.const.detection_modes import *
 from src.const.paths import CONFIG_FILE, HASH_OF_FILES_FILE
 from src.helper import LoggingHelper, MarkDownHelper, HashHelper
 
@@ -26,6 +27,7 @@ class ObsidianToStudyDeck:
             self.__path = config[DIRECTORY_PATH]
             self.__output_path = config[OUTPUT_PATH]
             self.__tag = config[TAG]
+            self.__detection_mode = config[DETECTION_MODE]
             self.__question_regex = config[QUESTION_REGEX]
             self.__answers_regex = config[ANSWERS_REGEX]
             self.__module_code_regex = config[MODULE_CODE_REGEX]
@@ -33,8 +35,8 @@ class ObsidianToStudyDeck:
             self.__excluded_directory_paths = config[EXCLUDED_DIRECTORY_PATHS]
             self.__invalid_character_replacements = config[INVALID_CHARACTER_REPLACEMENTS]
             self.__dry_run_mode = config[DRY_RUN_MODE]
-            self.__tag_questions = config[TAG_QUESTIONS]
-            self.__ignore_tagged_questions = config[IGNORE_TAGGED_QUESTIONS]
+            self.__tag_cards = config[TAG_CARDS]
+            self.__ignore_tagged_cards = config[IGNORE_TAGGED_CARDS]
             self.__hash_files = config[HASH_FILES]
             self.output = ""
             if config[LOGGING_ENABLED]:
@@ -114,9 +116,9 @@ class ObsidianToStudyDeck:
                     continue
                 yield sub, file
 
-    def __tagging_questions(self):
+    def __tagging_cards(self):
         """
-        Add a tag to each question that has been added to study deck
+        Add a tag to each card that has been added to study deck
         """
 
         def create_output(lines) -> str:
@@ -129,7 +131,7 @@ class ObsidianToStudyDeck:
                 previous_line = line
             return result
 
-        if not self.__tag_questions:
+        if not self.__tag_cards:
             return
         for _sub, file in self.__iterate_valid_files():
             try:
@@ -173,32 +175,76 @@ class ObsidianToStudyDeck:
         :param content: content of the files
         :return: dictionary of the files. key = question, value = answers
         """
-        result = dict()
-        ignore = False
-        current_question = ""
-        content_iterator = iter(content)
-        for line in content_iterator:  # type: str
-            line = self.__replace_invalid_characters(line)
 
-            if self.__ignore_tagged_questions and self.__tag in line:
-                question: str = next(content_iterator)
-                logging.info("Question '%s' is ignored", question.strip("\n"))
-                ignore = True
-                continue
+        def ignore_tagged_card(line: str, iterator) -> bool:
+            if self.__ignore_tagged_cards and self.__tag in line:
+                front: str = next(iterator)
+                logging.info("Card with front '%s' is ignored", front.strip("\n"))
+                return True
+            return False
 
-            match = re.search(self.__question_regex, line)
-            if ignore and not match:
-                continue
+        def simple_mode():
+            result = dict()
+            ignore = False
+            current_front = ""
+            read_front = False
+            content_iterator = iter(content)
+            for line in content_iterator:  # type: str
+                line = self.__replace_invalid_characters(line)
 
-            if match:
-                current_question = match.group()
-                result[current_question] = ""
-                ignore = False
+                if ignore_tagged_card(line, content_iterator):
+                    ignore = True
+                    read_front = False
+                    continue
 
-            match = re.search(self.__answers_regex, line)
-            if match and current_question != "":
-                result[current_question] += match.group() + "\n"
-        return result
+                if line.isspace():
+                    read_front = False
+                    ignore = False
+                    continue
+
+                if ignore:
+                    continue
+
+                if not read_front:
+                    current_front = line
+                    result[current_front] = ""
+                    read_front = True
+                    continue
+
+                if read_front and current_front != "" and line != "":
+                    result[current_front] += line + "\n"
+            return result
+
+        def pattern_mode():
+            result = dict()
+            ignore = False
+            current_question = ""
+            content_iterator = iter(content)
+            for line in content_iterator:  # type: str
+                line = self.__replace_invalid_characters(line)
+
+                if ignore_tagged_card(line, content_iterator):
+                    ignore = True
+                    continue
+
+                match = re.search(self.__question_regex, line)
+                if ignore and not match:
+                    continue
+
+                if match:
+                    current_question = match.group()
+                    result[current_question] = ""
+                    ignore = False
+
+                match = re.search(self.__answers_regex, line)
+                if match and current_question != "":
+                    result[current_question] += match.group() + "\n"
+            return result
+
+        if self.__detection_mode == SIMPLE:
+            return simple_mode()
+        else:
+            return pattern_mode()
 
     @staticmethod
     def __create_structured_data(data: dict) -> dict:
@@ -263,6 +309,6 @@ class ObsidianToStudyDeck:
                 ),
                 module_code=module_code
             )
-        self.__tagging_questions()
+        self.__tagging_cards()
         self.__hashing_files()
         return self.output

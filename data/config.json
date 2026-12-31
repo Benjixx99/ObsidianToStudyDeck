@@ -5,6 +5,7 @@
   "question_regex": "^[\\wÄÜÖäüöß<>=!_.,:;*+(){}%/\\\\\\[\\]\\-\\\"' ]+\\?",
   "answers_regex": "^-[\\wÄÜÖäüöß<>=!_.,:;*+(){}%/\\\\\\[\\]\\-\\\"' ]+",
   "module_code_regex": "\\(\\w+\\)",
+  "detection_mode": "Simple",
   "excluded_file_paths": [
     "/path/to/your/Obsidian Vault/Example File.md"
   ],
@@ -19,6 +20,8 @@
   "tag_questions": false,
   "ignore_tagged_questions": false,
   "dry_run_mode": true,
+  "tag_cards": false,
+  "ignore_tagged_cards": false,
   "hash_files": false,
   "logging_enabled": true,
   "logging_level": "INFO"

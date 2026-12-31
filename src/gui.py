@@ -1,5 +1,6 @@
 import json
 import logging
+from src.const.detection_modes import *
 from src.const.config_ids import *
 from src.const.messages import *
 from src.const.paths import *
@@ -64,6 +65,7 @@ class MainWindow(QWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(tabs)
         self.__set_dry_run(self.config.get(DRY_RUN_MODE, True))
+        self.__update_detection_mode(0 if self.config.get(DETECTION_MODE, SIMPLE) == SIMPLE else 1)
 
     def __get_run_tab(self):
         run_tab = QWidget()
@@ -98,6 +100,14 @@ class MainWindow(QWidget):
         self.__add_text_field(form, DIRECTORY_PATH, "Input vault path", browse=True)
         self.__add_text_field(form, OUTPUT_PATH, "Output path", browse=True)
         self.__add_text_field(form, TAG, "Tag")
+
+        self.detection_mode = QComboBox()
+        self.detection_mode.addItems([SIMPLE, PATTERN])
+        self.detection_mode.setCurrentText(self.config.get(DETECTION_MODE, SIMPLE))
+        self.detection_mode.currentIndexChanged.connect(self.__update_detection_mode)
+        self.config_fields[DETECTION_MODE] = self.detection_mode
+        form.addRow("Detection mode", self.detection_mode)
+
         self.__add_text_field(form, QUESTION_REGEX, "Question regex")
         self.__add_text_field(form, ANSWERS_REGEX, "Answers regex")
         self.__add_text_field(form, MODULE_CODE_REGEX, "Module code regex")
@@ -105,8 +115,8 @@ class MainWindow(QWidget):
         self.__add_multiline_field(form, EXCLUDED_DIRECTORY_PATHS, "Excluded directory paths", is_path_list=True)
         self.__add_multiline_field(form, INVALID_CHARACTER_REPLACEMENTS, "Invalid character replacements", is_json=True)
 
-        self.__add_checkbox(form, TAG_QUESTIONS, "Tag questions")
-        self.__add_checkbox(form, IGNORE_TAGGED_QUESTIONS, "Ignore tagged questions")
+        self.__add_checkbox(form, TAG_CARDS, "Tag cards")
+        self.__add_checkbox(form, IGNORE_TAGGED_CARDS, "Ignore tagged cards")
 
         self.dry_run_checkbox = QCheckBox()
         self.dry_run_checkbox.setChecked(self.config.get(DRY_RUN_MODE, True))
@@ -206,6 +216,15 @@ class MainWindow(QWidget):
         self.mode_dropdown.setCurrentIndex(0 if state else 1)
         self.mode_dropdown.blockSignals(False)
 
+    def __update_detection_mode(self, index):
+        self.detection_mode.blockSignals(True)
+        read_only = self.detection_mode.itemText(index) != PATTERN
+        for key in (QUESTION_REGEX, ANSWERS_REGEX):
+            field = self.config_fields[key]
+            field.setReadOnly(read_only)
+            field.setStyleSheet("" if not read_only else "QLineEdit { background-color: #3a3a3a; color: #777; }")
+        self.detection_mode.blockSignals(False)
+
     def __load_log(self):
         try:
             self.log_view.setPlainText(open(LOGS_FILE, "r", encoding="utf-8").read())
@@ -220,6 +239,8 @@ class MainWindow(QWidget):
         for key, field in self.config_fields.items():
             if isinstance(field, QCheckBox):
                 updated_config[key] = field.isChecked()
+            elif isinstance(field, QComboBox):
+                updated_config[key] = field.currentText()
             elif isinstance(field, QPlainTextEdit):
                 if key in ("excluded_file_paths", "excluded_directory_paths"):
                     text = field.toPlainText()
