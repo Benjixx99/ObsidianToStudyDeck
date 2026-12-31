@@ -1,0 +1,139 @@
+QWidget {
+    color: #D6D6D6;
+    background-color: #191A1C;
+    font-family: "Segoe UI", "Arial", sans-serif;
+    font-size: 12pt;
+}
+
+QTabWidget::pane {
+    background-color: #191A1C;
+    border: 1px solid #444444;
+}
+
+QTabBar::tab {
+    color: #D6D6D6;
+    background-color: #292A2C;
+    padding: 6px 12px;
+    border: 1px solid #444444;
+}
+
+QTabBar::tab:selected {
+    background-color: #191A1C;
+}
+
+QTabBar::tab:hover {
+    background-color: #353638;
+}
+
+QLineEdit,
+QComboBox,
+QPlainTextEdit,
+QTextEdit {
+    color: #D6D6D6;
+    background-color: #191A1C;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    padding: 3px;
+}
+
+QLineEdit:focus,
+QComboBox:focus,
+QPlainTextEdit:focus,
+QTextEdit:focus {
+    border: 1px solid #4A9EFF;
+}
+
+QPushButton,
+QToolButton {
+    color: #D6D6D6;
+    background-color: #2B2D30;
+    border: 1px solid #484B50;
+    border-radius: 4px;
+    padding: 5px 12px;
+}
+
+QPushButton:hover,
+QToolButton:hover {
+    background-color: #383B40;
+    border-color: #60646B;
+}
+
+QPushButton:pressed,
+QToolButton:pressed {
+    background-color: #222427;
+}
+
+QPushButton:disabled,
+QToolButton:disabled {
+    color: #777A7E;
+    background-color: #202124;
+    border-color: #33363A;
+}
+
+QPushButton:focus,
+QToolButton:focus {
+    border: 1px solid #4A9EFF;
+}
+
+QCheckBox {
+    color: #D6D6D6;
+    spacing: 8px;
+}
+
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    background-color: #202124;
+    border: 1px solid #55585C;
+    border-radius: 3px;
+}
+
+QCheckBox::indicator:hover {
+    border-color: #888C92;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #4A9EFF;
+    border-color: #4A9EFF;
+}
+
+QCheckBox::indicator:disabled {
+    background-color: #292B2E;
+    border-color: #3A3D40;
+}
+
+QScrollBar:vertical,
+QScrollBar:horizontal {
+    background: #191A1C;
+    width: 12px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical,
+QScrollBar::handle:horizontal {
+    background: #55585C;
+    min-height: 24px;
+    border-radius: 5px;
+}
+
+QScrollBar::handle:vertical:hover,
+QScrollBar::handle:horizontal:hover {
+    background: #707478;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical,
+QScrollBar::add-page:horizontal,
+QScrollBar::sub-page:horizontal {
+    background: none;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}
+
+QScrollBar::add-line:horizontal,
+QScrollBar::sub-line:horizontal {
+    width: 0;
+}

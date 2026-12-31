@@ -7,18 +7,13 @@ def run_script():
     print(obsidian_to_study_deck.execute())
     return 0
 
+
 def run_gui():
     from PySide6.QtWidgets import QApplication
     from src.gui import MainWindow
 
     app = QApplication(sys.argv)
-    app.setStyleSheet("""
-        QWidget {
-            color: #D6D6D6;
-            font-family: "Segoe UI", "Arial", sans-serif;
-            font-size: 12pt;
-        }
-    """)
+    app.setStyleSheet(Path(RESOURCES_DIR / "styles/style.qss").read_text(encoding="utf-8"))
     window = MainWindow()
     window.show()
     return app.exec()
