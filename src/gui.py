@@ -152,7 +152,6 @@ class MainWindow(QWidget):
                 font-size: 12pt;
             }
         """)
-        self.__load_log()
         log_layout.addWidget(self.log_view, 1)
         return log_tab
 
@@ -228,11 +227,15 @@ class MainWindow(QWidget):
 
     def __load_log(self):
         try:
-            self.log_view.setPlainText(open(LOGS_FILE, "r", encoding="utf-8").read())
-        except FileNotFoundError:
-            LoggingHelper.init_logger()
+            if self.config[LOGGING_ENABLED]:
+                LoggingHelper.init_logger(self.config[LOGGING_LEVEL])
+            else:
+                LoggingHelper.disable_logger()
 
-        self.log_highlighter = LogHighlighter(self.log_view.document())
+            self.log_view.setPlainText(open(LOGS_FILE, "r", encoding="utf-8").read())
+            self.log_highlighter = LogHighlighter(self.log_view.document())
+        except FileNotFoundError:
+            raise FileNotFoundError(LOGS_FILE_NOT_FOUND)
 
     def __save_config(self, show_messages=True):
         updated_config = {}
@@ -266,6 +269,7 @@ class MainWindow(QWidget):
             with open(CONFIG_FILE, "w", encoding="utf-8") as file_write:
                 json.dump(updated_config, file_write, ensure_ascii=False, indent=2)
             self.config = updated_config
+            self.__load_log()
 
             if show_messages:
                 logging.info(CONFIG_FILE_SAVED)
@@ -274,14 +278,13 @@ class MainWindow(QWidget):
             if show_messages:
                 logging.error(f"{SAVING_SETTINGS_FAILED}: {error}")
                 QMessageBox.critical(self, SAVING_SETTINGS_FAILED, str(error))
-        self.__load_log()
 
     def __run_script(self):
         try:
             self.run_output.setPlainText("")
             obsidian_to_study_deck = ObsidianToStudyDeck()
             self.run_output.setPlainText(obsidian_to_study_deck.execute())
-            self.__load_log()
         except Exception as error:
-            self.__load_log()
             QMessageBox.critical(self, "Error", str(error))
+        finally:
+            self.__load_log()

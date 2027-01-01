@@ -44,8 +44,18 @@ class LoggingHelper:
             else:
                 return logging.NOTSET
 
+        LoggingHelper.enable_logger()
         logging.basicConfig(
             level=logging_level_converter(),
             filename=LOGS_FILE,
             filemode="a",
+            force=True,
             format="%(asctime)s [%(levelname)s]: %(message)s")
+
+    @staticmethod
+    def disable_logger():
+        logging.disable()
+
+    @staticmethod
+    def enable_logger():
+        logging.disable(logging.NOTSET)

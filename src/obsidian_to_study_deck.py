@@ -41,6 +41,8 @@ class ObsidianToStudyDeck:
             self.output = ""
             if config[LOGGING_ENABLED]:
                 LoggingHelper.init_logger(config[LOGGING_LEVEL])
+            else:
+                LoggingHelper.disable_logger()
         except FileNotFoundError:
             logging.critical(CONFIG_FILE_NOT_FOUND)
             raise FileNotFoundError(CONFIG_FILE_NOT_FOUND)
