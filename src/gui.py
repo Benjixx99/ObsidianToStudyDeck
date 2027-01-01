@@ -65,6 +65,7 @@ class MainWindow(QWidget):
         tabs.addTab(self.__get_run_tab(), "Run")
         tabs.addTab(self.__get_settings_tab(), "Settings")
         tabs.addTab(self.__get_log_tab(), "Logging")
+        tabs.setCurrentIndex(1 if self.config == {} else 0)
         layout = QVBoxLayout(self)
         layout.addWidget(tabs)
         self.__set_dry_run(self.config.get(DRY_RUN_MODE, True))
