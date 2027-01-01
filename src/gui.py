@@ -1,5 +1,6 @@
 import json
 import logging
+from collections.abc import Callable, Sequence
 from src.const.detection_modes import *
 from src.const.config_ids import *
 from src.const.messages import *
@@ -48,6 +49,7 @@ class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.config_fields = {}
+        self.config = {}
         self.setWindowTitle("Obsidian to Study Deck")
         self.resize(FORM_WIDTH, FORM_HEIGHT)
         self.setMinimumSize(FORM_WIDTH, FORM_HEIGHT)
@@ -102,12 +104,10 @@ class MainWindow(QWidget):
         self.__add_text_field(form, OUTPUT_PATH, "Output path", browse=True)
         self.__add_text_field(form, TAG, "Tag")
 
-        self.detection_mode = QComboBox()
-        self.detection_mode.addItems([SIMPLE, PATTERN])
-        self.detection_mode.setCurrentText(self.config.get(DETECTION_MODE, SIMPLE))
-        self.detection_mode.currentIndexChanged.connect(self.__update_detection_mode)
-        self.config_fields[DETECTION_MODE] = self.detection_mode
-        form.addRow("Detection mode", self.detection_mode)
+        self.detection_mode = (
+            self.__add_combobox(form, DETECTION_MODE, "Detection mode",
+                [SIMPLE, PATTERN], SIMPLE, self.__update_detection_mode,
+        ))
 
         self.__add_text_field(form, QUESTION_REGEX, "Question regex")
         self.__add_text_field(form, ANSWERS_REGEX, "Answers regex")
@@ -118,19 +118,18 @@ class MainWindow(QWidget):
 
         self.__add_checkbox(form, TAG_CARDS, "Tag cards")
         self.__add_checkbox(form, IGNORE_TAGGED_CARDS, "Ignore tagged cards")
-
-        self.dry_run_checkbox = QCheckBox()
-        self.dry_run_checkbox.setChecked(self.config.get(DRY_RUN_MODE, True))
-        self.dry_run_checkbox.stateChanged.connect(self.__update_dry_run_dropdown)
-        form.addRow("Dry run mode", self.dry_run_checkbox)
-
+        self.dry_run_checkbox = (
+            self.__add_checkbox(form, DRY_RUN_MODE, "Dry run mode", True,
+                self.__update_dry_run_dropdown
+        ))
         self.__add_checkbox(form, HASH_FILES, "Hash files")
-        self.__add_checkbox(form, LOGGING_ENABLED, "Enable logging")
+        self.__add_checkbox(form, LOGGING_ENABLED, "Enable logging", True)
 
-        self.logging_level = QComboBox()
-        self.logging_level.addItems(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"])
-        self.logging_level.setCurrentText(self.config.get(LOGGING_LEVEL, "WARNING"))
-        form.addRow("Logging level", self.logging_level)
+        self.logging_level = (
+            self.__add_combobox(form, LOGGING_LEVEL, "Logging level",
+                ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+                "INFO"
+        ))
 
         save_button = QPushButton("Save settings")
         save_button.clicked.connect(lambda: self.__save_config())
@@ -185,11 +184,28 @@ class MainWindow(QWidget):
         self.config_fields[key] = field
         form.addRow(label, field)
 
-    def __add_checkbox(self, form, key, label):
+    def __add_checkbox(self, form, key, label, checked=False,
+        state_changed: Callable[[bool], None] | None = None) -> QCheckBox:
         checkbox = QCheckBox()
-        checkbox.setChecked(bool(self.config.get(key, False)))
+        checkbox.setChecked(bool(self.config.get(key, checked)))
+        if state_changed is not None:
+            checkbox.stateChanged.connect(state_changed)
+
         self.config_fields[key] = checkbox
         form.addRow(label, checkbox)
+        return checkbox
+
+    def __add_combobox(self, form, key, label, items: Sequence[str],
+        default: str, current_index_changed: Callable[[int], None] | None = None) -> QComboBox:
+        combobox = QComboBox()
+        combobox.addItems(items)
+        combobox.setCurrentText(self.config.get(key, default))
+        if current_index_changed is not None:
+            combobox.currentIndexChanged.connect(current_index_changed)
+
+        self.config_fields[key] = combobox
+        form.addRow(label, combobox)
+        return combobox
 
     def __choose_folder(self, key, field):
         title = "Select Obsidian vault" if key == DIRECTORY_PATH else "Select output folder"
@@ -261,8 +277,6 @@ class MainWindow(QWidget):
             else:
                 updated_config[key] = field.text()
 
-        updated_config[DRY_RUN_MODE] = self.dry_run_checkbox.isChecked()
-        updated_config[LOGGING_LEVEL] = self.logging_level.currentText()
         updated_config["_logging_level_comment"] = "Valid levels: DEBUG, INFO, WARNING, ERROR, CRITICAL"
 
         try:
